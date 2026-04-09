@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | Mock Exam</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  <style>
+    :root {
+      --accent-700: #4b3fd6;
+      --accent-600: #5a55ea;
+      --accent-500: #6a65ff;
+      --accent-100: #eef0ff;
+      --card-bg: #ffffff;
+      --page-bg: #f2f4fb;
+      --text-900: #1f2937;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: var(--page-bg);
+      color: var(--text-900);
+    }
+    .main-header {
+      background: linear-gradient(90deg, #4b3fd6 0%, #5a55ea 50%, #6a65ff 100%);
+      box-shadow: 0 12px 28px rgba(76, 68, 210, 0.24);
+    }
+    .navbar-white .navbar-nav .nav-link,
+    .navbar-white .navbar-nav .nav-link i,
+    .main-header .nav-link,
+    .main-header .nav-link span {
+      color: #fff !important;
+    }
+    .navbar .nav-link.text-muted { color: rgba(255, 255, 255, 0.8) !important; }
+    .brand-link { font-weight: 700; color: var(--text-900); }
+    .main-sidebar {
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+    }
+    .sidebar-section {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9aa4b2;
+      margin: 18px 16px 8px;
+    }
+    .user-panel {
+      background: #f7f7ff;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 12px 12px 18px;
+    }
+    .sidebar .nav-link { display: flex; align-items: center; border-radius: 12px; margin: 4px 10px; }
+    .sidebar .nav-link .nav-icon { margin-right: 8px; }
+    .sidebar .nav-link.active,
+    .sidebar .nav-link:hover {
+      background: var(--accent-100);
+      color: var(--accent-700);
+    }
+    .content-wrapper { background: var(--page-bg); }
+    .content-header { padding-top: 18px; }
+    .content-header h1 { font-weight: 600; }
+    .card {
+      border-radius: 18px;
+      border: 0;
+      box-shadow: 0 14px 34px rgba(31, 41, 55, 0.08);
+    }
+    .card-outline.card-primary { border-top: 3px solid var(--accent-500); }
+    .pill {
+      background: var(--accent-100);
+      color: var(--accent-700);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .action-card {
+      border-radius: 16px;
+      border: 1px solid #edf0ff;
+      box-shadow: none;
+      background: #fff;
+    }
+    .action-card .icon,
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+    }
+    .btn-primary {
+      background: var(--accent-600);
+      border-color: var(--accent-600);
+      box-shadow: 0 12px 20px rgba(90, 85, 234, 0.25);
+    }
+    .btn-outline-primary {
+      border-color: var(--accent-500);
+      color: var(--accent-600);
+    }
+    .btn-outline-primary:hover {
+      background: var(--accent-100);
+      color: var(--accent-700);
+    }
+    .logout-card {
+      background: #fff5f5;
+      border: 1px solid #fee2e2;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 12px;
+    }
+    .main-footer { background: transparent; border-top: 0; }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand border-bottom-0">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="{% url 'user_dashboard' %}" class="nav-link font-weight-bold">Mock Dashboard</a>
+      </li>
+    </ul>
+    <ul class="navbar-nav ml-auto align-items-center">
+      <li class="nav-item mr-2">
+        <span class="nav-link text-muted">
+          <i class="fas fa-user-graduate mr-1"></i>{{ request.user.email }}
+        </span>
+      </li>
+    </ul>
+  </nav>
+
+  <aside class="main-sidebar sidebar-light-primary elevation-2">
+    <a href="{% url 'user_dashboard' %}" class="brand-link">
+      <span class="brand-text">Mock Exam</span>
+    </a>
+    <div class="sidebar">
+      <div class="user-panel d-flex align-items-center">
+        <div class="image">
+          <span class="img-circle elevation-2 bg-info text-white d-flex align-items-center justify-content-center" style="width:34px;height:34px;">
+            <i class="fas fa-user"></i>
+          </span>
+        </div>
+        <div class="info">
+          <div class="text-muted small">Signed in as</div>
+          <a href="#" class="d-block font-weight-semibold">{{ request.user.first_name|default:"Student" }}</a>
+        </div>
+      </div>
+
+      <div class="sidebar-section">Main</div>
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+          <li class="nav-item">
+            <a href="{% url 'user_dashboard' %}" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'attempt_history' %}" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>My Attempts</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-section">Session</div>
+      <div class="logout-card">
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-danger btn-block">
+            <i class="fas fa-sign-out-alt mr-1"></i>Logout
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">{% block header %}Dashboard{% endblock %}</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><span class="text-muted">{% block subheader %}{% endblock %}</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        {% block content %}{% endblock %}
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer text-sm">
+    <strong>Designed & Developed by Harsh Pandey</strong>
+    <div class="float-right d-none d-sm-inline-block text-muted">GATE Mock Platform</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+</body>
+</html>

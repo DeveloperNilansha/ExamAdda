@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Account{% endblock %} | Mock Exam</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  <style>
+    :root {
+      --accent-700: #4b3fd6;
+      --accent-600: #5a55ea;
+      --accent-500: #6a65ff;
+      --accent-100: #eef0ff;
+    }
+    body.login-page {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(120deg, #ecebff 0%, #f5f6ff 50%, #ffffff 100%);
+    }
+    .login-logo a { color: #111827; font-weight: 700; }
+    .card-outline.card-primary { border-top: 3px solid var(--accent-500); }
+    .auth-subtitle { letter-spacing: 0.2px; }
+    .btn-primary { background: var(--accent-600); border-color: var(--accent-600); }
+    .btn-outline-secondary { border-color: var(--accent-500); color: var(--accent-600); }
+    .pill {
+      background: var(--accent-100);
+      color: var(--accent-700);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .helper-card {
+      background: #ffffff;
+      border: 1px solid #eef0ff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .auth-footer {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body class="hold-transition login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <a href="#"><b>Mock</b>Exam</a>
+    </div>
+    <div class="card card-outline card-primary">
+      <div class="card-header text-center">
+        <div class="h1 mb-0"><b>GATE</b> Mock Hub</div>
+        <div class="text-muted auth-subtitle">{% block subtitle %}{% endblock %}</div>
+      </div>
+      <div class="card-body">
+        {% block content %}{% endblock %}
+      </div>
+      {% block card_footer %}{% endblock %}
+    </div>
+    <div class="auth-footer">Designed & Developed by Harsh Pandey</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "accounts/base_auth.html" %}
+
+{% block title %}OTP Login{% endblock %}
+{% block subtitle %}Get a one-time passcode instantly{% endblock %}
+
+{% block content %}
+  <div class="pill mb-3"><i class="fas fa-key"></i>OTP login</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="input-group mb-3">
+      <input class="form-control" type="email" name="email" placeholder="Email address" required>
+      <div class="input-group-append">
+        <div class="input-group-text"><span class="fas fa-envelope"></span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block">Send OTP</button>
+  </form>
+
+  <div class="mt-3">
+    <a href="{% url 'login' %}">Back to password login</a>
+  </div>
+
+  <div class="helper-card">
+    We will send a 6-digit code to your email. It expires in 10 minutes.
+  </div>
+{% endblock %}

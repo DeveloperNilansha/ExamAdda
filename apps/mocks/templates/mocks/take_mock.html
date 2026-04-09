@@ -1,0 +1,263 @@
+{% load mocks_extras %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ mock.title }} - Attempt</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  <style>
+    :root {
+      --accent-700: #4b3fd6;
+      --accent-600: #5a55ea;
+      --accent-500: #6a65ff;
+      --page-bg: #f2f4fb;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--page-bg);
+    }
+    .main-header {
+      background: linear-gradient(90deg, #4b3fd6 0%, #5a55ea 50%, #6a65ff 100%);
+      box-shadow: 0 12px 28px rgba(76, 68, 210, 0.24);
+    }
+    .main-header .nav-link,
+    .main-header .nav-link span { color: #fff !important; }
+    .question-card { border-left: 3px solid var(--accent-500); }
+    .timer-pill { font-weight: 700; letter-spacing: 0.5px; }
+    .question-nav { max-height: 60vh; overflow-y: auto; }
+    .card { border-radius: 16px; box-shadow: 0 14px 34px rgba(31, 41, 55, 0.08); border: 0; }
+  </style>
+</head>
+<body class="hold-transition layout-top-nav">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand navbar-dark">
+    <div class="container">
+      <a href="{% url 'user_dashboard' %}" class="navbar-brand">
+        <span class="brand-text font-weight-bold">Mock Exam</span>
+      </a>
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <span class="nav-link text-muted">{{ mock.title }}</span>
+        </li>
+        <li class="nav-item">
+          <span class="nav-link text-muted">Attempt ID: {{ attempt.id }}</span>
+        </li>
+      </ul>
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+          <span class="nav-link">
+            <i class="far fa-clock mr-1"></i>
+            Time Left: <span id="timer" class="badge badge-danger timer-pill">--:--:--</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="content-wrapper">
+    <div class="content">
+      <div class="container py-3">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="row">
+          <div class="col-lg-9">
+            <form method="post" id="attemptForm">
+              {% csrf_token %}
+              <input type="hidden" name="action" id="actionField" value="save">
+
+              {% for q in questions %}
+                {% with r=resp_map|get_item:q.id %}
+                <div class="card question-card mb-3" id="q{{ q.order }}" data-marks="{{ q.marks }}">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="fw-bold">Q{{ q.order }}</div>
+                    <div class="text-muted small">{{ q.qtype }} | Marks: {{ q.marks }}</div>
+                  </div>
+                  <div class="card-body">
+                    {% if q.text %}
+                      <p class="mb-3">{{ q.text }}</p>
+                    {% endif %}
+
+                    {% if q.image %}
+                      <div class="mb-3">
+                        <img class="img-fluid rounded" style="border:1px solid #eee;" src="{{ q.image.url }}" alt="Question image">
+                      </div>
+                    {% endif %}
+
+                    {% if q.qtype == "MCQ" %}
+                      <div class="mt-2">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="A" {% if r and r.selected_mcq == "A" %}checked{% endif %}>
+                          <label class="form-check-label">{{ q.option_a }}</label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="B" {% if r and r.selected_mcq == "B" %}checked{% endif %}>
+                          <label class="form-check-label">{{ q.option_b }}</label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="C" {% if r and r.selected_mcq == "C" %}checked{% endif %}>
+                          <label class="form-check-label">{{ q.option_c }}</label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="q_{{ q.id }}" value="D" {% if r and r.selected_mcq == "D" %}checked{% endif %}>
+                          <label class="form-check-label">{{ q.option_d }}</label>
+                        </div>
+                      </div>
+                    {% else %}
+                      <div class="mt-2">
+                        <label class="form-label">Answer (Numerical)</label>
+                        <input class="form-control" type="text" name="q_{{ q.id }}" placeholder="Type your answer"
+                          value="{% if r and r.typed_num != None %}{{ r.typed_num }}{% endif %}">
+                      </div>
+                    {% endif %}
+
+                    <div class="mt-3">
+                      <label class="form-label">Explanation (optional)</label>
+                      <textarea class="form-control" rows="3" name="exp_{{ q.id }}" placeholder="Explain your approach...">{% if r %}{{ r.explanation }}{% endif %}</textarea>
+                    </div>
+                  </div>
+                </div>
+                {% endwith %}
+              {% endfor %}
+
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-outline-primary mr-2" type="submit" onclick="document.getElementById('actionField').value='save'">
+                  <i class="far fa-save mr-1"></i>Save
+                </button>
+                <button class="btn btn-success" type="submit" onclick="document.getElementById('actionField').value='submit'">
+                  <i class="fas fa-paper-plane mr-1"></i>Submit Test
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="col-lg-3">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="text-muted small">Total Questions</div>
+                    <div class="h4 mb-0">{{ questions|length }}</div>
+                  </div>
+                  <i class="fas fa-list-ol fa-2x text-primary"></i>
+                </div>
+                <div class="mt-3">
+                  <div class="text-muted small">Total Marks</div>
+                  <div class="h5 mb-0" id="totalMarks">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <div class="text-muted small mb-2">Attempted</div>
+                <div class="h4 mb-0" id="attemptedCount">0</div>
+                <div class="progress mt-2">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="attemptedProgress"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Jump to Question</h3>
+              </div>
+              <div class="card-body question-nav">
+                <div class="btn-group-toggle" data-toggle="buttons">
+                  {% for q in questions %}
+                    <a class="btn btn-outline-secondary btn-sm mb-2" href="#q{{ q.order }}">Q{{ q.order }}</a>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <div class="callout callout-warning mb-0">
+                  Keep an eye on negative marking for MCQs.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer text-sm">
+    <strong>Designed & Developed by Harsh Pandey</strong>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script>
+  let remaining = {{ remaining_seconds|default:0 }};
+  const timerEl = document.getElementById("timer");
+  const form = document.getElementById("attemptForm");
+  const actionField = document.getElementById("actionField");
+  const attemptedCountEl = document.getElementById("attemptedCount");
+  const attemptedProgressEl = document.getElementById("attemptedProgress");
+  const totalQuestions = {{ questions|length }};
+  const totalMarksEl = document.getElementById("totalMarks");
+
+  function fmt(s){
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+
+  timerEl.textContent = fmt(remaining);
+
+  const interval = setInterval(() => {
+    if (remaining <= 0) {
+      remaining = 0;
+      timerEl.textContent = fmt(remaining);
+      clearInterval(interval);
+
+      // Auto submit
+      actionField.value = "submit";
+      form.submit();
+      return;
+    }
+    remaining -= 1;
+    timerEl.textContent = fmt(remaining);
+  }, 1000);
+
+  function updateAttemptedCount() {
+    const inputs = form.querySelectorAll("input[type='radio']:checked, input[type='text']");
+    let attempted = 0;
+    inputs.forEach((input) => {
+      if (input.type === "radio") {
+        attempted += 1;
+      } else if (input.type === "text" && input.value.trim() !== "") {
+        attempted += 1;
+      }
+    });
+    const progress = totalQuestions ? Math.min(100, Math.round((attempted / totalQuestions) * 100)) : 0;
+    attemptedCountEl.textContent = attempted;
+    attemptedProgressEl.style.width = progress + "%";
+  }
+
+  form.addEventListener("change", updateAttemptedCount);
+  form.addEventListener("input", updateAttemptedCount);
+  updateAttemptedCount();
+
+  function updateTotalMarks() {
+    const markEls = form.querySelectorAll("[data-marks]");
+    let total = 0;
+    markEls.forEach((el) => {
+      const value = parseFloat(el.getAttribute("data-marks")) || 0;
+      total += value;
+    });
+    totalMarksEl.textContent = total;
+  }
+
+  updateTotalMarks();
+</script>
+</body>
+</html>

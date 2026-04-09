@@ -1,0 +1,71 @@
+{% extends "mocks/base_user.html" %}
+
+{% block title %}My Attempts{% endblock %}
+{% block header %}My Attempts{% endblock %}
+{% block subheader %}Previous submitted attempts{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card p-4 mb-4">
+        <div class="pill mb-3"><i class="fas fa-clipboard-check"></i>Attempt history</div>
+        <h2 class="mb-2">Your Mock Journey</h2>
+        <p class="text-muted mb-0">
+          Review every attempt, track consistency, and open detailed results to fix weak areas.
+        </p>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-uppercase text-muted small">Total attempts</div>
+            <div class="h3 mb-0">{{ attempts|length }}</div>
+          </div>
+          <div class="quick-icon bg-info"><i class="fas fa-chart-line"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-outline card-primary">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3 class="card-title">All Attempts</h3>
+      <span class="text-muted small">Tap any row for the full result</span>
+    </div>
+    <div class="card-body p-0">
+      {% if attempts %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Attempt</th>
+                <th>Mock</th>
+                <th>Score</th>
+                <th>Submitted</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in attempts %}
+                <tr>
+                  <td>#{{ a.id }}</td>
+                  <td class="fw-bold">{{ a.mock.title }}</td>
+                  <td><span class="badge badge-success">{{ a.score }}</span></td>
+                  <td class="text-muted small">{{ a.submitted_at }}</td>
+                  <td class="text-right">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'attempt_result' a.id %}">
+                      View Result
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 text-muted">No attempts yet.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

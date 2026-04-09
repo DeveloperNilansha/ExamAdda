@@ -1,0 +1,119 @@
+{% extends "mocks/base_user.html" %}
+{% load mocks_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}Dashboard{% endblock %}
+{% block subheader %}Available mocks{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div class="pill mb-3"><i class="fas fa-certificate"></i>Member dashboard</div>
+      <h2 class="mb-2">Welcome, {{ request.user.first_name|default:"Student" }}</h2>
+      <p class="text-muted">
+        Stay focused and keep every mock attempt in one place. Track progress, review mistakes, and build
+        confidence with each session. Your exam rhythm starts here.
+      </p>
+      <p class="text-muted mb-4">
+        Use the quick actions to resume a pending attempt, explore new mocks, or check your history.
+      </p>
+      <div class="d-flex flex-wrap">
+        <div class="mr-4 mb-3">
+          <div class="text-muted small">Available mocks</div>
+          <div class="h4 mb-0">{{ mocks|length }}</div>
+        </div>
+        <div class="mr-4 mb-3">
+          <div class="text-muted small">Pending attempts</div>
+          <div class="h4 mb-0">{{ pending_map|length }}</div>
+        </div>
+        <div class="mr-4 mb-3">
+          <div class="text-muted small">Goal today</div>
+          <div class="h4 mb-0">Accuracy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="text-uppercase text-muted small">Stay on track</div>
+          <h5 class="mb-0">Quick Actions</h5>
+        </div>
+        <div class="quick-icon bg-primary"><i class="fas fa-bolt"></i></div>
+      </div>
+      <div class="card action-card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="icon bg-success mr-3"><i class="fas fa-play"></i></div>
+          <div>
+            <div class="text-uppercase text-muted small">Start a mock</div>
+            <div class="fw-bold">Pick from the list below</div>
+          </div>
+        </div>
+      </div>
+      <div class="card action-card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="icon bg-warning mr-3"><i class="fas fa-redo"></i></div>
+          <div>
+            <div class="text-uppercase text-muted small">Pending attempts</div>
+            <div class="fw-bold">{{ pending_map|length }} to resume</div>
+          </div>
+        </div>
+      </div>
+      <div class="card action-card mb-4">
+        <div class="card-body d-flex align-items-center">
+          <div class="icon bg-info mr-3"><i class="fas fa-chart-line"></i></div>
+          <div>
+            <div class="text-uppercase text-muted small">Attempt history</div>
+            <div class="fw-bold">Review past results</div>
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-block mb-2" href="#mock-list"><i class="fas fa-plus mr-1"></i>Start New Mock</a>
+      <a class="btn btn-outline-primary btn-block" href="{% url 'attempt_history' %}">
+        <i class="fas fa-list mr-1"></i>View All Attempts
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card card-outline card-primary" id="mock-list">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Available Mocks</h3>
+    <span class="text-muted small">Choose and begin your attempt</span>
+  </div>
+  <div class="card-body p-0">
+    {% if mocks %}
+    <div class="list-group list-group-flush">
+      {% for m in mocks %}
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-bold">{{ m.title }}</div>
+          <div class="text-muted small">Duration: {{ m.duration_minutes }} mins | Negative: {{ m.neg_mcq_ratio }}</div>
+        </div>
+        {% if pending_map|get_item:m.id %}
+          {% with pending=pending_map|get_item:m.id %}
+            {% if pending.id %}
+              <a class="btn btn-warning btn-sm" href="{% url 'take_mock' pending.id %}">
+                <i class="fas fa-redo mr-1"></i>Resume
+              </a>
+            {% else %}
+              <a class="btn btn-warning btn-sm" href="{% url 'take_mock' pending %}">
+                <i class="fas fa-redo mr-1"></i>Resume
+              </a>
+            {% endif %}
+          {% endwith %}
+        {% else %}
+          <a class="btn btn-primary btn-sm" href="{% url 'start_mock' m.id %}">
+            <i class="fas fa-play mr-1"></i>Start
+          </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-4 text-muted">No mocks available right now.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

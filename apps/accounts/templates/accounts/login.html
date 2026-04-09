@@ -1,0 +1,47 @@
+{% extends "accounts/base_auth.html" %}
+
+{% block title %}Login{% endblock %}
+{% block subtitle %}Sign in to continue your mock tests{% endblock %}
+
+{% block content %}
+  <div class="pill mb-3"><i class="fas fa-sign-in-alt"></i>Welcome back</div>
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="input-group mb-3">
+      {{ form.username }}
+      <div class="input-group-append">
+        <div class="input-group-text"><span class="fas fa-envelope"></span></div>
+      </div>
+    </div>
+    {% if form.username.errors %}
+      <div class="text-danger small mb-2">{{ form.username.errors }}</div>
+    {% endif %}
+
+    <div class="input-group mb-3">
+      {{ form.password }}
+      <div class="input-group-append">
+        <div class="input-group-text"><span class="fas fa-lock"></span></div>
+      </div>
+    </div>
+    {% if form.password.errors %}
+      <div class="text-danger small mb-2">{{ form.password.errors }}</div>
+    {% endif %}
+
+    <button class="btn btn-primary btn-block">Login</button>
+  </form>
+
+  <div class="d-flex justify-content-between mt-3">
+    <a href="{% url 'register' %}">Create account</a>
+    <a href="{% url 'password_reset' %}">Forgot password?</a>
+  </div>
+
+  <div class="mt-3">
+    <a class="btn btn-outline-secondary btn-block" href="{% url 'otp_request' %}">
+      <i class="fas fa-key mr-2"></i>Login with OTP
+    </a>
+  </div>
+{% endblock %}
